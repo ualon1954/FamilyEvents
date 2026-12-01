@@ -26,3 +26,10 @@ css/guest-messages-q114.css
 js/event-lookups-q198.js
 
 js/guest-auto-refresh-q212.js
+
+guide.html
+css/user-guide-q217.css
+js/user-guide-q217.js
+
+css/home-about-q218.css
+js/system-contacts-q218.js

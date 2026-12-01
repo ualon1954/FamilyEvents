@@ -1,6 +1,41 @@
-/* V1.1.90A19P2F14Z58D5D55Z41FIX67Q213 */
+/* V1.1.90A19P2F14Z58D5D55Z41FIX67Q218 */
 function rsvpEventTimeQ169_(value){const m=String(value||'').trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);return m&&Number(m[1])<24&&Number(m[2])<60?m[1].padStart(2,'0')+':'+m[2]:'';}
 function rsvpInitialChoiceQ171_(guest){const s=String(guest?.rsvpStatus||'');return ['Confirmed','Declined'].includes(s)||s==='Pending'&&guest?.hasRespondedQ171===true?s:null;}
+function rsvpSaveFeedbackQ214_(host, message, data, isError = true) {
+ const error = document.createElement('p');
+ error.className = isError ? 'error' : 'rsvp-contact-instruction-q215';
+ error.textContent = message;
+ host.replaceChildren(error);
+ if (!/מנהל האירוע/.test(message)) return;
+ const contact = document.createElement('div');
+ contact.className = 'rsvp-manager-contact-q214';
+ const name = String(data.contactName || '').trim();
+ const rawPhone = String(data.contactPhone || '').trim();
+ const phone = /^5\d{8}$/.test(rawPhone) ? '0' + rawPhone : rawPhone;
+ if (name) {
+  const person = document.createElement('p');
+  person.textContent = 'מנהל האירוע: ' + name;
+  contact.append(person);
+ }
+ if (phone) {
+  const phoneLine = document.createElement('p');
+  phoneLine.textContent = 'טלפון: ';
+  const link = document.createElement('a');
+  link.textContent = phone;
+  link.href = 'tel:' + phone.replace(/[^+\d]/g, '');
+  link.dir = 'ltr';
+  link.setAttribute('aria-label', 'חיוג למנהל האירוע ' + phone);
+  phoneLine.append(link);
+  contact.append(phoneLine);
+ }
+ if (!name && !phone) {
+  const missing = document.createElement('p');
+  missing.textContent = 'פרטי הקשר של מנהל האירוע טרם הוגדרו. ניתן לפנות למי ששלח את ההזמנה.';
+  contact.append(missing);
+ }
+ host.append(contact);
+}
+function rsvpHasTableAssignmentQ215_(data) { return data?.guest?.hasTableAssignment === true; }
 (async function(){
  const themeButton=document.getElementById('theme-toggle');
  const THEME_KEY='events_rsvp_theme';
@@ -50,9 +85,9 @@ function rsvpInitialChoiceQ171_(guest){const s=String(guest?.rsvpStatus||'');ret
   let currentView="form";
   let lastSavedStatus=null,lastSavedNumber=0;
   let clock=null;
-  const deadlineSignature=d=>[d.deadlineIso||"",d.closed,d.closedMessage||"",d.contactName||"",d.contactPhone||""].join("|");
+  const deadlineSignature=d=>[d.deadlineIso||"",d.closed,d.closedMessage||"",d.contactName||"",d.contactPhone||"",rsvpHasTableAssignmentQ215_(d)].join("|");
   let lastDeadlineSignature=deadlineSignature(data);
-  const updateClock=()=>{stopTimer();if(clock){clock.remove();clock=null}if(!isClosed){clock=countdown(data,closedView);if(clock)out.insertBefore(clock,area)}};
+  const updateClock=()=>{stopTimer();if(clock){clock.remove();clock=null}if(!isClosed&&!rsvpHasTableAssignmentQ215_(data)){clock=countdown(data,closedView);if(clock)out.insertBefore(clock,area)}};
   const closedView=async()=>{
    if(isClosed)return;
    // At zero, confirm the current deadline with the authoritative server.
@@ -64,7 +99,7 @@ function rsvpInitialChoiceQ171_(guest){const s=String(guest?.rsvpStatus||'');ret
    if(data.contactName)area.append(el('p','איש קשר: '+data.contactName));
    if(data.contactPhone){const phone=displayPhone(data.contactPhone),p=el('p','טלפון: '),a=el('a',phone);a.href='tel:'+phone.replace(/[^+\d]/g,'');a.dir='ltr';p.append(a);area.append(p)}
   };
-  if(data.closed){isClosed=true;currentView="closed";area.replaceChildren(el('h3','אישורי ההגעה נסגרו'),el('p',data.closedMessage||'מועד אישור ההגעה הסתיים. נא לפנות למנהל האירוע.','note'));if(data.contactName)area.append(el('p','איש קשר: '+data.contactName));if(data.contactPhone){const phone=displayPhone(data.contactPhone),p=el('p','טלפון: '),a=el('a',phone);a.href='tel:'+phone.replace(/[^+\d]/g,'');a.dir='ltr';p.append(a);area.append(p)}}
+  if(data.closed&&!rsvpHasTableAssignmentQ215_(data)){isClosed=true;currentView="closed";area.replaceChildren(el('h3','אישורי ההגעה נסגרו'),el('p',data.closedMessage||'מועד אישור ההגעה הסתיים. נא לפנות למנהל האירוע.','note'));if(data.contactName)area.append(el('p','איש קשר: '+data.contactName));if(data.contactPhone){const phone=displayPhone(data.contactPhone),p=el('p','טלפון: '),a=el('a',phone);a.href='tel:'+phone.replace(/[^+\d]/g,'');a.dir='ltr';p.append(a);area.append(p)}}
   else updateClock();
   const options=[['Confirmed','מגיע/ה','check'],['Declined','לא מגיע/ה','cross'],['Pending','טרם החלטתי','question']];
   let selected=rsvpInitialChoiceQ171_(data.guest);
@@ -87,6 +122,7 @@ function rsvpInitialChoiceQ171_(guest){const s=String(guest?.rsvpStatus||'');ret
    panel.append(change,close);area.replaceChildren(panel);
   };
   const formView=()=>{
+   if(rsvpHasTableAssignmentQ215_(data)){registeredViewQ173_();return;}
    currentView="form";
    const form=el('form'),choices=el('div',undefined,'choices');const question=el('h3','האם תגיעו לאירוע?','rsvp-question');choices.setAttribute('role','group');choices.setAttribute('aria-label','בחירת אישור הגעה');
    const field=el('div',undefined,'field rsvp-count-field'),label=el('label','מספר משתתפים (עד '+data.guest.invitedCount+')'),count=el('input');count.type='number';count.min='1';count.max=String(data.guest.invitedCount);count.step='1';count.inputMode='numeric';count.value=String(savedCount);count.id='rsvp-count';label.htmlFor=count.id;const stepper=el('div',undefined,'rsvp-stepper');const minus=el('button','−','rsvp-stepper-btn'),plus=el('button','+','rsvp-stepper-btn');minus.type=plus.type='button';minus.setAttribute('aria-label','הפחתת משתתף');plus.setAttribute('aria-label','הוספת משתתף');const adjust=delta=>{const current=Number(count.value)||1;count.value=String(Math.min(Number(count.max),Math.max(1,current+delta)));count.dispatchEvent(new Event('input',{bubbles:true}))};minus.onclick=()=>adjust(-1);plus.onclick=()=>adjust(1);stepper.append(plus,count,minus);field.append(label,stepper);
@@ -101,19 +137,24 @@ function rsvpInitialChoiceQ171_(guest){const s=String(guest?.rsvpStatus||'');ret
      // Same-origin localhost tabs receive this signal immediately; focus refresh is a fallback.
      try{localStorage.setItem('events_rsvp_updated_v1189a4',JSON.stringify({eventId:r.eventId,guestId:r.guestId,at:Date.now()}))}catch(_){}
      data.guest.rsvpStatus=selected;data.guest.confirmedCount=n;data.guest.hasRespondedQ171=true;lastSavedStatus=selected;lastSavedNumber=n;resultView(selected,n);
-    }catch(err){if(/מועד אישור ההגעה הסתיים/.test(err.message||'')){await refreshContext(true);if(data.closed)await closedView();else message.replaceChildren(el('p',err.message,'error'));return}message.replaceChildren(el('p',err.message||'השמירה נכשלה','error'));save.disabled=false;save.textContent='שליחת תשובה';buttons.forEach(b=>b.disabled=false)}
+    }catch(err){if(err.message==='לשינוי בחירה יש ליצור קשר עם מנהל האירוע.'){data.guest.hasTableAssignment=true;updateClock();registeredViewQ173_();return;}if(/מועד אישור ההגעה הסתיים/.test(err.message||'')){await refreshContext(true);if(data.closed)await closedView();else rsvpSaveFeedbackQ214_(message,err.message,data);return}rsvpSaveFeedbackQ214_(message,err.message||'השמירה נכשלה',data);save.disabled=false;save.textContent='שליחת תשובה';buttons.forEach(b=>b.disabled=false)}
     finally{saveBusy=false;save.setAttribute('aria-busy','false');if(contextQueued){contextQueued=false;refreshContext()}}
    };
   };
   const registeredViewQ173_=()=>{
-   if(isClosed)return;const status=rsvpInitialChoiceQ171_(data.guest);if(!status){selected=null;savedCount=Number(data.guest.confirmedCount)||1;formView();return;}
+   if(isClosed&&!rsvpHasTableAssignmentQ215_(data))return;const status=rsvpInitialChoiceQ171_(data.guest)||(rsvpHasTableAssignmentQ215_(data)?'Pending':null);if(!status){selected=null;savedCount=Number(data.guest.confirmedCount)||1;formView();return;}
    currentView='registered';selected=status;savedCount=Number(data.guest.confirmedCount)||1;
    const panel=el('section',undefined,'registered-answer-q173'),heading=el('h3','תשובתכם הרשומה במערכת','rsvp-question'),choice=el('div',undefined,'choice registered-choice-q173');choice.dataset.status=status;
    const option=options.find(([value])=>value===status),icon=el('span',status==='Confirmed'?'✓':status==='Declined'?'✕':'?','choice-icon');icon.setAttribute('aria-hidden','true');choice.append(icon,el('strong',option[1]));
    panel.append(heading,choice);if(status==='Confirmed')panel.append(el('p','מספר משתתפים: '+Number(data.guest.confirmedCount),'registered-count-q173'));
+   if(rsvpHasTableAssignmentQ215_(data)){
+    const contact=el('div');
+    rsvpSaveFeedbackQ214_(contact,'לשינוי בחירה יש ליצור קשר עם מנהל האירוע.',data,false);
+    panel.append(contact);area.replaceChildren(panel);return;
+   }
    const change=el('button','שינוי בחירה','registered-change-q173');change.type='button';change.onclick=()=>{if(!isClosed){selected=status;savedCount=Number(data.guest.confirmedCount)||1;formView();}};panel.append(change);area.replaceChildren(panel);
   };
-  if(!isClosed){if(selected)registeredViewQ173_();else formView();}
+  if(!isClosed){if(selected||rsvpHasTableAssignmentQ215_(data))registeredViewQ173_();else formView();}
   async function refreshContext(force=false){
    if(saveBusy){contextQueued=true;return}
    if(contextBusy)return;
@@ -124,12 +165,15 @@ function rsvpInitialChoiceQ171_(guest){const s=String(guest?.rsvpStatus||'');ret
     const changed=signature!==lastDeadlineSignature;
     const previousReplyQ173=[data.guest.rsvpStatus,data.guest.confirmedCount,data.guest.hasRespondedQ171].join('|');
     data=fresh;lastDeadlineSignature=signature;
-    if(fresh.closed){
+    if(rsvpHasTableAssignmentQ215_(fresh)){
+     isClosed=!!fresh.closed;updateClock();
+     if(currentView!=='registered'||changed||previousReplyQ173!==[fresh.guest.rsvpStatus,fresh.guest.confirmedCount,fresh.guest.hasRespondedQ171].join('|'))registeredViewQ173_();
+    }else if(fresh.closed){
      if(!isClosed){isClosed=true;stopTimer();if(clock){clock.remove();clock=null}currentView='closed';area.replaceChildren(el('h3','אישורי ההגעה נסגרו'),el('p',fresh.closedMessage||'מועד אישור ההגעה הסתיים. נא לפנות למנהל האירוע.','note'));if(fresh.contactName)area.append(el('p','איש קשר: '+fresh.contactName));if(fresh.contactPhone){const phone=displayPhone(fresh.contactPhone),p=el('p','טלפון: '),a=el('a',phone);a.href='tel:'+phone.replace(/[^+\d]/g,'');a.dir='ltr';p.append(a);area.append(p)}}
      else if(changed){area.replaceChildren(el('h3','אישורי ההגעה נסגרו'),el('p',fresh.closedMessage||'מועד אישור ההגעה הסתיים. נא לפנות למנהל האירוע.','note'));if(fresh.contactName)area.append(el('p','איש קשר: '+fresh.contactName));if(fresh.contactPhone){const phone=displayPhone(fresh.contactPhone),p=el('p','טלפון: '),a=el('a',phone);a.href='tel:'+phone.replace(/[^+\d]/g,'');a.dir='ltr';p.append(a);area.append(p)}}
     }else{
      if(isClosed){isClosed=false;selected=rsvpInitialChoiceQ171_(fresh.guest);savedCount=Number(fresh.guest.confirmedCount)||1;if(rsvpInitialChoiceQ171_(fresh.guest))registeredViewQ173_();else formView()}
-     if(currentView==='registered'&&previousReplyQ173!==[fresh.guest.rsvpStatus,fresh.guest.confirmedCount,fresh.guest.hasRespondedQ171].join('|'))registeredViewQ173_();
+     if(currentView==='registered'&&(changed||previousReplyQ173!==[fresh.guest.rsvpStatus,fresh.guest.confirmedCount,fresh.guest.hasRespondedQ171].join('|')))registeredViewQ173_();
      if(changed||!clock)updateClock();
     }
    }catch(err){if(force)console.warn('RSVP deadline check failed',err)}

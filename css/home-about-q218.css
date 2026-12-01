@@ -1,0 +1,21 @@
+#page-home .intro-grid-q218,#page-about .intro-grid-q218{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.intro-card-q218{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:24px;min-width:0}
+.intro-card-q218 h2,.intro-card-q218 h3{margin:0 0 12px;font-size:1.25rem;line-height:1.4}
+.intro-card-q218 p,.intro-section-q218 p{line-height:1.85;margin:8px 0;color:var(--muted)}
+.intro-card-q218 button{margin-top:12px}
+.intro-section-q218{margin-top:24px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:26px}
+.intro-section-q218 h2{margin:0 0 16px;font-size:1.5rem}
+.intro-steps-q218{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:0;list-style:none;counter-reset:work}
+.intro-steps-q218 li{counter-increment:work;background:var(--card2);border-radius:12px;padding:18px;line-height:1.75;min-width:0}
+.intro-steps-q218 li::before{content:counter(work);display:inline-grid;place-items:center;width:30px;height:30px;background:var(--accent);color:#071d34;border-radius:50%;font-weight:700;margin-bottom:10px}
+.intro-steps-q218 strong{display:block}.intro-steps-q218 p{font-size:1rem;margin-bottom:0}
+.intro-links-q218{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.intro-contact-grid-q218{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:18px}
+.system-contact-q218{padding:18px 22px;border:1px solid var(--line);border-inline-start:3px solid var(--accent);border-radius:12px;background:var(--card2);overflow-wrap:anywhere}
+.system-contact-q218 h3{font-size:1.2rem;margin:0 0 10px}.system-contact-q218 p{margin:7px 0;color:var(--text);font-size:1rem}
+.system-contact-q218 a{color:var(--accent);display:inline-block;direction:ltr;text-underline-offset:4px}.system-contact-q218 a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+#page-about .about-hero{display:block}.about-hero .intro-subtitle-q218{max-width:850px}
+.intro-roles-q218{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.intro-roles-q218 article{border-inline-start:3px solid var(--accent);padding-inline-start:18px}.intro-roles-q218 h3{margin-top:0}
+.intro-checklist-q218{padding-inline-start:22px;line-height:1.9;color:var(--muted)}.intro-checklist-q218 li{margin:10px 0}
+@media(max-width:1050px){#page-home .intro-grid-q218,#page-about .intro-grid-q218{grid-template-columns:repeat(2,minmax(0,1fr))}.intro-steps-q218{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#page-home .intro-grid-q218,#page-about .intro-grid-q218,.intro-roles-q218,.intro-steps-q218{grid-template-columns:1fr}.intro-section-q218,.intro-card-q218{padding:20px}.intro-links-q218 button{flex:1 1 180px}.intro-section-q218 h2{font-size:1.3rem}}

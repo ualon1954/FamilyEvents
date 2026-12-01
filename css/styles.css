@@ -2321,3 +2321,24 @@ body.light #guestFiltersA5 .guest-record-limit-q181 input{color-scheme:light}
 .guest-auto-switch-q212 input:focus-visible+.guest-auto-track-q212{outline:3px solid var(--accent);outline-offset:3px}
 .guest-auto-switch-q212 input:disabled+.guest-auto-track-q212{opacity:.6}
 @media(prefers-reduced-motion:reduce){.guest-auto-track-q212,.guest-auto-track-q212::after{transition:none}}
+
+/* Event settings and per-event catalog switches retain native checkbox semantics. */
+#eventForm input[type="checkbox"].event-switch-q216{
+ appearance:none;-webkit-appearance:none;display:inline-block;position:relative;
+ width:46px!important;min-width:46px;height:26px!important;min-height:26px;
+ padding:0!important;margin:0;flex:0 0 46px;border:1px solid var(--line);
+ border-radius:20px;background-color:var(--card2);
+ background-image:radial-gradient(circle,#fff 0 9px,transparent 9.5px);
+ background-repeat:no-repeat;background-size:20px 20px;background-position:right 3px center;
+ box-shadow:inset 0 1px 3px #0002;cursor:pointer;vertical-align:middle;
+ transition:background-position .18s,background-color .18s;
+}
+#eventForm input[type="checkbox"].event-switch-q216:checked{
+ background-color:#16854d;border-color:#16854d;background-position:left 3px center;
+}
+#eventForm input[type="checkbox"].event-switch-q216:focus-visible{
+ outline:3px solid var(--accent);outline-offset:3px;
+}
+#eventForm input[type="checkbox"].event-switch-q216:disabled{opacity:.5;cursor:default}
+#eventForm .event-lookup-row-q198>.check-label{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;flex:none}
+@media(prefers-reduced-motion:reduce){#eventForm input[type="checkbox"].event-switch-q216{transition:none}}

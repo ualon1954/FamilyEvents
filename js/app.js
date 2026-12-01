@@ -1,4 +1,4 @@
-/* V1.1.90A19P2F14Z58D5D55Z41FIX67Q213 */
+/* V1.1.90A19P2F14Z58D5D55Z41FIX67Q218 */
 // Only use a candidate returned by the current, event-scoped inspection.
 function waQuarantineCandidateFromInspectionQ9_(result,eventId){
   const c=result&&result.quarantineCandidate;
@@ -148,10 +148,21 @@ async function loadCompatibleStartupQ18_(loadParts,probe,expectedVersion,onMisma
 }
 let currentPage="home";
 
+// Only documented destinations can be requested by a standalone guide link.
+// Resolve after bootstrap so authentication and normal role checks remain in force.
+function guideLandingQ217_(fallback){
+  const url=new URL(window.location.href),target=url.searchParams.get('guideTarget');
+  if(!target)return fallback;
+  const allowed=['guide','events','guests','seating','messages','whatsappLog','eventCosts'];
+  url.searchParams.delete('guideTarget');
+  window.history.replaceState(null,'',url.href);
+  return allowed.includes(target)?target:fallback;
+}
 function showPage(name){
   const role=state.session?.role||"";
   if(role==="TableManager"&&name!=="seating")name="seating";
   if(role!=="Admin"&&["admin","activity","whatsappMonitor"].includes(name))name="dashboard";
+  if(name==="guide"&&!['Admin','EventManager'].includes(role))name="dashboard";
   if(name==="messages"&&!['Admin','EventManager'].includes(role))name="dashboard";
   if(name==="whatsappLog"&&!['Admin','EventManager'].includes(role))name="dashboard";
   if(name==="seating"&&!canManageTables_()){
@@ -163,7 +174,7 @@ function showPage(name){
   $$(".page").forEach(x=>x.classList.remove("active"));
   $("#page-"+name)?.classList.add("active");
   $$("#mainNav [data-page]").forEach(btn=>btn.classList.toggle("active",btn.dataset.page===name));
-  const labels={whatsappMonitor:"מרכז ניטור WhatsApp",home:"ראשי",dashboard:"לוח בקרה",events:"אירועים",guests:"מוזמנים",seating:"ניהול שולחנות",messages:"תבניות WhatsApp",whatsappLog:"יומן WhatsApp",eventCosts:"עלויות אירוע",about:"אודות",activity:"יומן פעילות",admin:"ניהול"};
+  const labels={whatsappMonitor:"מרכז ניטור WhatsApp",home:"ראשי",dashboard:"לוח בקרה",events:"אירועים",guests:"מוזמנים",seating:"ניהול שולחנות",messages:"תבניות WhatsApp",whatsappLog:"יומן WhatsApp",eventCosts:"עלויות אירוע",about:"אודות",guide:"מדריך למשתמש",activity:"יומן פעילות",admin:"ניהול"};
   const pageName=$("#mobilePageName"); if(pageName) pageName.textContent=labels[name]||"";
   if(name==="admin") renderAdmin();
   if(name==="messages") tplLoadA19P2();
@@ -201,6 +212,8 @@ function applyRole(){
   }else{
     $$('#mainNav [data-page]').forEach(btn=>{if(!btn.dataset.role)btn.style.removeProperty('display')});
   }
+  const guideNavQ217=$('#mainNav [data-page=guide]');
+  if(guideNavQ217)guideNavQ217.style.display=['Admin','EventManager'].includes(role)?'':'none';
   $$("#mainNav [data-page]").forEach(btn=>btn.classList.toggle("active",btn.dataset.page===currentPage));
 }
 function saveSession(){localStorage.setItem(SESSION_CONFIG.SESSION_KEY,JSON.stringify(state.session))}
@@ -436,7 +449,7 @@ async function startExistingSessionZ58D3_(){
   // Single bootstrap path: the normal authenticated API calls also carry the
   // server version. No extra GET/fetch/version endpoint is used.
   await bootstrap();
-  showPage(state.session?.role==='TableManager'?'seating':'dashboard');
+  showPage(guideLandingQ217_(state.session?.role==='TableManager'?'seating':'dashboard'));
   document.body.classList.remove('role-routing-v18');
   await startupPaintF14Z32_();
   startupProgressF14Z32_(7,7,'המערכת מוכנה');
@@ -490,6 +503,7 @@ async function bootstrap(){
   versions.forEach(assertBackendVersion_);
   state.serverVersion=core?.serverVersion||versions[0]||state.serverVersion;
   clearVersionMismatchToast_();
+  state.systemAdministrators=Array.isArray(core?.systemAdministrators)?core.systemAdministrators:[];
   state.events=Array.isArray(core?.events)?core.events:[];
   state.eventTypes=Array.isArray(core?.eventTypes)?core.eventTypes:[];
   state.guests=Array.isArray(guests?.guests)?guests.guests:[];
@@ -518,6 +532,7 @@ function setGuestsLoadingF14Z4_(loading){
 }
 
 function renderAll(){
+  if(typeof renderSystemContactsQ218_==='function')renderSystemContactsQ218_();
   renderLookupFilters();renderEvents();renderGuests();renderDashboard();renderTables();renderActivity();renderAdmin();renderCurrentEventContext_();
   $("#frontVersion") && ($("#frontVersion").textContent=APP_VERSION.FRONTEND_VERSION);
   $("#serverVersion") && ($("#serverVersion").textContent=state.serverVersion||"טרם נטען");
@@ -1449,8 +1464,8 @@ function eventForm(e={}){
         ${(state.adminData.users||[]).filter(u=>u.role==="TableManager"&&isTrue(u.active,true)).map(u=>`<option value="${esc(u.id)}" ${String(e.tableManagerId||"")===String(u.id)?"selected":""}>${esc(u.name)}</option>`).join("")}
       </select>
     </label><p class="muted">מנהל השולחנות יקבל גישה לאירוע זה בלבד, למסך שיוך השולחנות בצפייה וחיפוש בלבד.</p></section>`:''}
-    <label class="check-label"><input name="seatingEnabled" type="checkbox" ${isTrue(e.seatingEnabled,eventTypeById(selectedType)?.defaultSeatingEnabled??false)?"checked":""}> ניהול שולחנות</label>
-    <label class="check-label"><input name="enabled" type="checkbox" ${isTrue(e.enabled,true)?"checked":""}> אירוע פעיל</label>
+    <label class="check-label"><input name="seatingEnabled" type="checkbox" class="event-switch-q216" role="switch" ${isTrue(e.seatingEnabled,eventTypeById(selectedType)?.defaultSeatingEnabled??false)?"checked":""}> ניהול שולחנות</label>
+    <label class="check-label"><input name="enabled" type="checkbox" class="event-switch-q216" role="switch" ${isTrue(e.enabled,true)?"checked":""}> אירוע פעיל</label>
     <input type="hidden" name="id" value="${esc(e.id||"")}">
     <input type="hidden" name="eventId" value="${esc(e.eventId||e.id||"")}">
     <section class="event-image-d5d17"><h3>תמונת הזמנה לאירוע</h3><label class="check-label"><input type="checkbox" id="eventHasImageD5D17" ${e.invitationImageFileId?'checked':''}> כולל תמונת הזמנה</label><div id="eventImageControlsD5D17" ${e.invitationImageFileId?'':'hidden'}><p id="eventImageInfoD5D16">${e.invitationImageFileId?'✓ תמונה מצורפת':'טרם צורפה תמונה'}</p>${e.id?`<input id="eventImageFileD5D16" type="file" accept="image/png,image/jpeg,image/webp"><button type="button" id="eventImageRemoveD5D16" ${e.invitationImageFileId?'':'disabled'}>הסר תמונה</button>`:'<p class="muted">שמור את האירוע לפני העלאת התמונה.</p>'}</div><p id="eventImageStatusD5D16" role="status"></p></section>
@@ -3043,7 +3058,7 @@ async function waOpenWhatsAppTestQ23_(resumeQ22=null,autoResumeQ27=false){
         const fix20ApiTotal=fix20Samples.reduce((n,x)=>n+x.apiMs,0);
         const fix20WaitTotal=fix20Waits.reduce((n,x)=>n+x,0);
         const fix20Rows=dispatchPhaseRowsFIX67+waPreparationRowsQ10_(fix20Samples)+waRsvpRowsQ11_(fix20Samples)+waMediaRowsQ12_(fix20Samples)+waChunkTimingRowsQ16_(fix20Samples)+'<dt>שמירת אבחון מרוכזת לאחר הפניות</dt><dd>'+waFormatElapsedF14V_(fix20Samples.reduce((n,x)=>n+(Number(x.diagnosticsMs)||0),0))+'</dd>'+Object.entries(fix20Keys).map(([key,label])=>`<dt>${esc(label)}</dt><dd>${fix20Samples.some(x=>typeof x.server?.[key]==='number')?waFormatElapsedF14V_(fix20Sum(key)):'לא נמדד בנפרד'}</dd>`).join('');
-        const fix20TimingHtml=`<div class="wa-timing-d37"><h3>FIX67Q213 — מדידת בקשות אצווה</h3><dl><dt>אצוות עם פירוט מדידה פרטני</dt><dd>${fix20Samples.filter(x=>x.server).length}/${fix20Samples.length}</dd><dt>טיפול בתור הניסיונות החוזרים, כולל המתנות ותקשורת</dt><dd>${waFormatElapsedF14V_(retryQueueMsQ51)}</dd><dt>קריאות API של המנות, כולל תקשורת</dt><dd>${waFormatElapsedF14V_(fix20RoundTrip)}</dd><dt>זמן פונקציית השליחה בשרת</dt><dd>${fix20Samples.some(x=>x.responseMissingQ13)?'לא התקבל פירוט מלא':waFormatElapsedF14V_(fix20ServerTotal)}</dd><dt>זמן טיפול API בשרת</dt><dd>${fix20Samples.some(x=>x.responseMissingQ13)?'לא התקבל פירוט מלא':waFormatElapsedF14V_(fix20ApiTotal)}</dd><dt>זמן מחוץ לטיפול API (הערכה)</dt><dd>${fix20Samples.some(x=>x.responseMissingQ13)?'לא ניתן לחשב ללא תשובת שרת':waFormatElapsedF14V_(Math.max(0,fix20RoundTrip-fix20ApiTotal))}</dd><dt>המתנה להגדרות לאחר אישור השליחה</dt><dd>${waFormatElapsedF14V_(settingsWaitMsQ10)}</dd><dt>השהיות בין מנות</dt><dd>${waFormatElapsedF14V_(fix20WaitTotal)}</dd><dt>המתנה מתוכננת לקצב טלפון הבדיקה בדפדפן</dt><dd>${waFormatElapsedF14V_(testRateBrowserWaitQ48)}</dd>${fix20Rows}</dl><p class="muted">רכיבי משנה עשויים לחפוף; אין לסכום אותם. נתוני שרת מתקבלים רק מהודעות שהחזירו תשובה.</p></div>`;
+        const fix20TimingHtml=`<div class="wa-timing-d37"><h3>FIX67Q218 — מדידת בקשות אצווה</h3><dl><dt>אצוות עם פירוט מדידה פרטני</dt><dd>${fix20Samples.filter(x=>x.server).length}/${fix20Samples.length}</dd><dt>טיפול בתור הניסיונות החוזרים, כולל המתנות ותקשורת</dt><dd>${waFormatElapsedF14V_(retryQueueMsQ51)}</dd><dt>קריאות API של המנות, כולל תקשורת</dt><dd>${waFormatElapsedF14V_(fix20RoundTrip)}</dd><dt>זמן פונקציית השליחה בשרת</dt><dd>${fix20Samples.some(x=>x.responseMissingQ13)?'לא התקבל פירוט מלא':waFormatElapsedF14V_(fix20ServerTotal)}</dd><dt>זמן טיפול API בשרת</dt><dd>${fix20Samples.some(x=>x.responseMissingQ13)?'לא התקבל פירוט מלא':waFormatElapsedF14V_(fix20ApiTotal)}</dd><dt>זמן מחוץ לטיפול API (הערכה)</dt><dd>${fix20Samples.some(x=>x.responseMissingQ13)?'לא ניתן לחשב ללא תשובת שרת':waFormatElapsedF14V_(Math.max(0,fix20RoundTrip-fix20ApiTotal))}</dd><dt>המתנה להגדרות לאחר אישור השליחה</dt><dd>${waFormatElapsedF14V_(settingsWaitMsQ10)}</dd><dt>השהיות בין מנות</dt><dd>${waFormatElapsedF14V_(fix20WaitTotal)}</dd><dt>המתנה מתוכננת לקצב טלפון הבדיקה בדפדפן</dt><dd>${waFormatElapsedF14V_(testRateBrowserWaitQ48)}</dd>${fix20Rows}</dl><p class="muted">רכיבי משנה עשויים לחפוף; אין לסכום אותם. נתוני שרת מתקבלים רק מהודעות שהחזירו תשובה.</p></div>`;
         console.info('[WA FIX20 PERF]',{samples:fix20Samples.length,roundTripMs:Math.round(fix20RoundTrip),serverMs:Math.round(fix20ServerTotal),apiMs:Math.round(fix20ApiTotal),waitMs:Math.round(fix20WaitTotal),breakdown:Object.fromEntries(Object.keys(fix20Keys).map(k=>[k,fix20Sum(k)]))});
         const timingHtml=`<div class="wa-timing-d37"><h3>פירוט זמנים — TEST</h3><dl><dt>קריאת API כולל תקשורת</dt><dd>${waFormatElapsedF14V_(roundTripMs)}</dd><dt>פירוט מהשרת</dt><dd>${serverTiming?'התקבל':'לא התקבל נתון'}</dd>${serverTiming}</dl><p class="muted">זמן קריאת API כולל זמן שרת, תקשורת והמתנה; אין לחבר אותו לזמני השרת.</p></div>`;
         console.info('[WA PERF] sendAnyTemplateToTestNumber',{roundTripMs:Math.round(roundTripMs),serverPerfAvailable:!!serverTiming});
@@ -3843,7 +3858,7 @@ $("#loginForm").addEventListener("submit",async event=>{
     await startupPaintF14Z32_();
     await bootstrap();
     const landing=state.session?.role==="TableManager"?"seating":"dashboard";
-    showPage(landing);
+    showPage(guideLandingQ217_(landing));
     document.body.classList.remove("role-routing-v18");
     await startupPaintF14Z32_();
     startupProgressF14Z32_(7,7,"המערכת מוכנה");
