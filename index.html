@@ -1,12 +1,12 @@
-<!-- V1.1.90A19P2F14Z58D5D55Z41FIX67Q219 -->
+<!-- V1.1.90A19P2F14Z58D5D55Z41FIX67Q222 -->
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ניהול אירועים</title>
-  <link rel="icon" href="./favicon.ico?v=FIX67Q219" sizes="any">
-  <link rel="stylesheet" href="./css/styles.css?v=V1.1.90A19P2F14Z58D5D55Z41FIX67Q219">
+  <link rel="icon" href="./favicon.ico?v=FIX67Q222" sizes="any">
+  <link rel="stylesheet" href="./css/styles.css?v=V1.1.90A19P2F14Z58D5D55Z41FIX67Q222">
   <!-- embedded CSS fallback. Keeps the UI styled even if hosting/path setup blocks the external CSS file. -->
   <style id="embeddedStylesV1112">
 :root{--bg:#0d1117;--card:#161b22;--card2:#1f2630;--text:#f2f5f7;--muted:#9aa7b2;--line:#30363d;--accent:#4da3ff;--danger:#e5534b;--ok:#3fb950}
@@ -884,7 +884,7 @@ body.light .import-summary .error{background:#ffd6d6!important;color:#b42318!imp
  .guest-seating-v174{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:190px}.guest-seating-v174 button{white-space:nowrap}#tableForm [readonly]{opacity:.7;cursor:not-allowed}
 
 /* Login modal: isolated from CRUD modals. */
-#loginOverlay{background:rgba(5,12,24,.79);backdrop-filter:blur(15px)}
+#loginOverlay{background:rgba(5,12,24,.58);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
 #loginOverlay .login-card{position:relative;width:min(430px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow:auto;padding:32px 32px 26px;border-radius:25px;border:1px solid rgba(116,170,238,.3);background:linear-gradient(155deg,var(--card),var(--card2));box-shadow:0 28px 95px #0009,0 0 0 1px #ffffff08;text-align:right}
 #loginOverlay .login-brand{width:56px;height:56px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(135deg,#3176e9,#6d4edb);box-shadow:0 10px 24px #3176e94a;color:white;font-size:29px;margin:0 auto 16px}
 #loginOverlay .login-heading{text-align:center;margin-bottom:25px}
@@ -1111,21 +1111,31 @@ body.light #loginOverlay .login-field input{color-scheme:light}
 #eventForm>.actions,#eventForm>#eventSaveStatus{grid-column:1/-1}
 @media(max-width:650px){.event-editor-tabs-d55o{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.event-editor-tab-d55o{padding:9px 3px;font-size:13px}}
 </style>
-<link rel="stylesheet" href="css/guest-messages-q114.css?v=FIX67Q219">
-<link rel="stylesheet" href="css/guests-compact-q116.css?v=FIX67Q219">
-<link rel="stylesheet" href="css/dashboard-q123.css?v=FIX67Q219">
-<link rel="stylesheet" href="css/refresh-ui-q128.css?v=FIX67Q219">
-<link rel="stylesheet" href="css/whatsapp-quota-q161.css?v=FIX67Q219">
+<link rel="stylesheet" href="css/guest-messages-q114.css?v=FIX67Q222">
+<link rel="stylesheet" href="css/guests-compact-q116.css?v=FIX67Q222">
+<link rel="stylesheet" href="css/dashboard-q123.css?v=FIX67Q222">
+<link rel="stylesheet" href="css/refresh-ui-q128.css?v=FIX67Q222">
+<link rel="stylesheet" href="css/whatsapp-quota-q161.css?v=FIX67Q222">
 <style>
 #page-guests.no-seating-q165 [data-col="seating"],#page-guests.no-seating-q165 [data-seating-tab-q165],#page-guests.no-seating-q165 #guestSeatingPdfQ158,#page-guests.no-seating-q165 #guestSeatingFilterV174,#page-guests.no-seating-q165 #guestTableFilterV174{display:none!important}
 </style>
-<link rel="stylesheet" href="css/user-guide-q217.css?v=FIX67Q219">
-<link rel="stylesheet" href="css/home-about-q218.css?v=FIX67Q219">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=FIX67Q219">
+<link rel="stylesheet" href="css/user-guide-q217.css?v=FIX67Q222">
+<link rel="stylesheet" href="css/home-about-q218.css?v=FIX67Q222">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=FIX67Q222">
 <meta name="apple-mobile-web-app-title" content="ניהול אירועים">
+<style id="authGateQ220">
+#loginOverlay .login-version{margin-top:10px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
+#loginOverlay .login-version bdi{color:var(--accent);font-weight:700}
+
+/* Q220: keep protected navigation out of view until startup finishes. */
+body:not([data-auth-phase="ready"]) .topbar{display:none!important;pointer-events:none!important}
+body:not([data-auth-phase="ready"]) #app{visibility:visible!important;pointer-events:none!important;user-select:none;position:fixed;inset:0;overflow:hidden;filter:blur(12px);opacity:.65;z-index:0}
+body:not([data-auth-phase="ready"]) #mainNav{display:none!important}
+body[data-auth-phase="login"] #app{display:block!important}
+</style>
 </head>
-<body>
-<header class="topbar">
+<body data-auth-phase="loading">
+<header class="topbar" inert aria-hidden="true">
   <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="פתיחת תפריט" aria-expanded="false">☰</button>
   <button class="brand" type="button" data-page="home" title="דף ראשי" aria-label="ניהול אירועים – דף הבית"><span class="brand-mark" aria-hidden="true">🎉</span><span class="brand-name" lang="he"><span class="brand-word brand-word-manage">ניהול</span> <span class="brand-word brand-word-events">אירועים</span></span></button>
   <span id="mobilePageName" class="mobile-page-name" aria-current="page">ראשי</span>
@@ -1154,7 +1164,7 @@ body.light #loginOverlay .login-field input{color-scheme:light}
   </div>
 </header>
 
-<main id="app">
+<main id="app" inert aria-hidden="true">
   <div id="currentEventContext" class="current-event-bar" aria-label="בחירת אירוע נוכחי">
     <strong>אירוע נוכחי</strong>
     <select id="currentEventSelect" aria-label="בחירת אירוע נוכחי"></select>
@@ -1543,7 +1553,7 @@ body.light #loginOverlay .login-field input{color-scheme:light}
       <div class="login-field login-password-field" id="loginPasswordField"><span class="login-field-icon" aria-hidden="true">♙</span><input id="loginPassword" type="password" autocomplete="current-password" placeholder="הקלידו סיסמה" aria-describedby="loginPasswordError" required><button id="togglePassword" type="button" aria-label="הצג סיסמה" aria-pressed="false" title="הצג סיסמה"></button></div><div id="loginPasswordError" class="login-field-error" role="alert" hidden></div>
       <div id="loginError" class="login-feedback" role="status" aria-live="polite" hidden></div>
       <button id="loginBtn" class="primary full login-submit" type="submit"><span class="login-btn-spinner" aria-hidden="true"></span><span id="loginBtnLabel">כניסה למערכת</span><span class="login-submit-arrow" aria-hidden="true">←</span></button>
-    </form><div class="login-footnote">כניסה למשתמשים מורשים בלבד</div>
+    </form><div class="login-footnote">כניסה למשתמשים מורשים בלבד</div><div class="login-version" aria-label="גרסת המערכת">גרסה <bdi id="loginVersion">—</bdi></div>
   </div>
 </div>
 
@@ -1554,26 +1564,27 @@ body.light #loginOverlay .login-field input{color-scheme:light}
   </div>
 </div>
 
-<script src="js/config.js?v=V1.1.90A19P2F14Z58D5D55Z41FIX67Q219"></script>
-<script src="js/version.js?v=V1.1.90A19P2F14Z58D5D55Z41FIX67Q219"></script>
-<script src="js/session.js?v=V1.1.90A19P2F14Z58D5D55Z41FIX67Q219"></script>
-<script src="js/api.js?v=V1.1.90A19P2F14Z58D5D55Z41FIX67Q219"></script>
-<script src="js/guest-messages-q114.js?v=FIX67Q219"></script>
-<script src="js/refresh-ui-q128.js?v=FIX67Q219"></script>
-<script src="js/dashboard-admin-q154.js?v=FIX67Q219"></script>
-<script src="js/dashboard-q123.js?v=FIX67Q219"></script>
-<script src="js/event-lookups-q198.js?v=FIX67Q219"></script>
-<script src="js/app.js?v=V1.1.90A19P2F14Z58D5D55Z41FIX67Q219-JOURNALUI1"></script>
-<script src="js/templates.js?v=V1.1.90A19P2F14Z58D5D55Z41FIX67Q219"></script>
-<script src="js/whatsapp-simulation-q42.js?v=V1.1.90A19P2F14Z58D5D55Z41FIX67Q219"></script>
-<script src="js/guests-compact-q116.js?v=FIX67Q219"></script>
-<script src="js/event-reset-q148.js?v=FIX67Q219"></script>
-<script src="js/guest-seating-pdf-q158.js?v=FIX67Q219"></script>
-<script src="js/whatsapp-quota-q161.js?v=FIX67Q219"></script>
-<script src="js/event-archive-q175.js?v=FIX67Q219"></script>
-<script src="js/whatsapp-display-name-q184.js?v=FIX67Q219"></script>
-<script src="js/guest-auto-refresh-q212.js?v=FIX67Q219"></script>
-<script src="js/user-guide-q217.js?v=FIX67Q219"></script>
-<script src="js/system-contacts-q218.js?v=FIX67Q219"></script>
+<script src="js/config.js?v=V1.1.90A19P2F14Z58D5D55Z41FIX67Q222"></script>
+<script src="js/version.js?v=V1.1.90A19P2F14Z58D5D55Z41FIX67Q222"></script>
+<script src="js/session.js?v=V1.1.90A19P2F14Z58D5D55Z41FIX67Q222"></script>
+<script src="js/api.js?v=V1.1.90A19P2F14Z58D5D55Z41FIX67Q222"></script>
+<script src="js/guest-messages-q114.js?v=FIX67Q222"></script>
+<script src="js/refresh-ui-q128.js?v=FIX67Q222"></script>
+<script src="js/dashboard-admin-q154.js?v=FIX67Q222"></script>
+<script src="js/dashboard-q123.js?v=FIX67Q222"></script>
+<script src="js/event-lookups-q198.js?v=FIX67Q222"></script>
+<script src="js/auth-ui-q220.js?v=FIX67Q222"></script>
+<script src="js/app.js?v=V1.1.90A19P2F14Z58D5D55Z41FIX67Q222-JOURNALUI1"></script>
+<script src="js/templates.js?v=V1.1.90A19P2F14Z58D5D55Z41FIX67Q222"></script>
+<script src="js/whatsapp-simulation-q42.js?v=V1.1.90A19P2F14Z58D5D55Z41FIX67Q222"></script>
+<script src="js/guests-compact-q116.js?v=FIX67Q222"></script>
+<script src="js/event-reset-q148.js?v=FIX67Q222"></script>
+<script src="js/guest-seating-pdf-q158.js?v=FIX67Q222"></script>
+<script src="js/whatsapp-quota-q161.js?v=FIX67Q222"></script>
+<script src="js/event-archive-q175.js?v=FIX67Q222"></script>
+<script src="js/whatsapp-display-name-q184.js?v=FIX67Q222"></script>
+<script src="js/guest-auto-refresh-q212.js?v=FIX67Q222"></script>
+<script src="js/user-guide-q217.js?v=FIX67Q222"></script>
+<script src="js/system-contacts-q218.js?v=FIX67Q222"></script>
 </body>
 </html>

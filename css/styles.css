@@ -967,7 +967,7 @@ body.light #guestForm .guest-form-status-v182.success{background:#e7f9ed;color:#
 body.light #guestForm .guest-form-status-v182.warning{background:#fff6db;color:#835300}
 
 /* Login modal: isolated from CRUD modals. */
-#loginOverlay{background:rgba(5,12,24,.79);backdrop-filter:blur(15px)}
+#loginOverlay{background:rgba(5,12,24,.58);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
 #loginOverlay .login-card{position:relative;width:min(430px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow:auto;padding:32px 32px 26px;border-radius:25px;border:1px solid rgba(116,170,238,.3);background:linear-gradient(155deg,var(--card),var(--card2));box-shadow:0 28px 95px #0009,0 0 0 1px #ffffff08;text-align:right}
 #loginOverlay .login-brand{width:56px;height:56px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(135deg,#3176e9,#6d4edb);box-shadow:0 10px 24px #3176e94a;color:white;font-size:29px;margin:0 auto 16px}
 #loginOverlay .login-heading{text-align:center;margin-bottom:25px}
@@ -2342,3 +2342,12 @@ body.light #guestFiltersA5 .guest-record-limit-q181 input{color-scheme:light}
 #eventForm input[type="checkbox"].event-switch-q216:disabled{opacity:.5;cursor:default}
 #eventForm .event-lookup-row-q198>.check-label{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;flex:none}
 @media(prefers-reduced-motion:reduce){#eventForm input[type="checkbox"].event-switch-q216{transition:none}}
+
+/* Q220: keep protected navigation out of view until startup finishes. */
+body:not([data-auth-phase="ready"]) .topbar{display:none!important;pointer-events:none!important}
+body:not([data-auth-phase="ready"]) #app{visibility:visible!important;pointer-events:none!important;user-select:none;position:fixed;inset:0;overflow:hidden;filter:blur(12px);opacity:.65;z-index:0}
+body:not([data-auth-phase="ready"]) #mainNav{display:none!important}
+body[data-auth-phase="login"] #app{display:block!important}
+
+#loginOverlay .login-version{margin-top:10px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
+#loginOverlay .login-version bdi{color:var(--accent);font-weight:700}

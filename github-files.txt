@@ -35,3 +35,5 @@ css/home-about-q218.css
 js/system-contacts-q218.js
 
 apple-touch-icon.png
+
+js/auth-ui-q220.js

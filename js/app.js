@@ -1,4 +1,4 @@
-/* V1.1.90A19P2F14Z58D5D55Z41FIX67Q219 */
+/* V1.1.90A19P2F14Z58D5D55Z41FIX67Q222 */
 // Only use a candidate returned by the current, event-scoped inspection.
 function waQuarantineCandidateFromInspectionQ9_(result,eventId){
   const c=result&&result.quarantineCandidate;
@@ -217,7 +217,7 @@ function applyRole(){
   $$("#mainNav [data-page]").forEach(btn=>btn.classList.toggle("active",btn.dataset.page===currentPage));
 }
 function saveSession(){localStorage.setItem(SESSION_CONFIG.SESSION_KEY,JSON.stringify(state.session))}
-function clearSession(){startupMetricsRemoveQ93_();if(typeof sessionActivityResetQ31_==='function')sessionActivityResetQ31_();waCloseInterruptedQ22_();localStorage.removeItem(SESSION_CONFIG.SESSION_KEY);state.session=null;state.waCostBaseF14=null;state.waCostPromiseF14=null;state.waCostBaseByCategoryF14=new Map();state.waCostCacheGenerationFIX59_=(state.waCostCacheGenerationFIX59_||0)+1;waCostPendingByCategoryFIX59_.clear();$("#loginOverlay").classList.add("show")}
+function clearSession(){authUiSetQ220_('login');loginBusyV184=false;startupMetricsRemoveQ93_();if(typeof sessionActivityResetQ31_==='function')sessionActivityResetQ31_();waCloseInterruptedQ22_();localStorage.removeItem(SESSION_CONFIG.SESSION_KEY);state.session=null;state.waCostBaseF14=null;state.waCostPromiseF14=null;state.waCostBaseByCategoryF14=new Map();state.waCostCacheGenerationFIX59_=(state.waCostCacheGenerationFIX59_||0)+1;waCostPendingByCategoryFIX59_.clear();$("#loginOverlay").classList.add("show")}
 function restoreSession(){try{const s=JSON.parse(localStorage.getItem(SESSION_CONFIG.SESSION_KEY));if(s&&s.expiresAt>Date.now())state.session=s;else clearSession()}catch{clearSession()}}
 function headerUserName_(){
   if(!state.session)return "";
@@ -433,6 +433,7 @@ function startupMetricsShowF57(){
   overlay.replaceChildren(panel);
 }
 function startupProgressF14Z32_(done,total,label){
+  if(document.body.dataset.authPhase==='login')return;
   const overlay=$("#startupOverlayF14Z32"),bar=$("#startupBarF14Z32"),pct=$("#startupPercentF14Z32"),txt=$("#startupTextF14Z32");
   const percent=Math.max(0,Math.min(100,Math.round((done/Math.max(1,total))*100)));
   if(overlay)overlay.hidden=false;if(bar)bar.style.width=percent+"%";if(pct)pct.textContent=percent+"%";if(txt&&label)txt.textContent=label;
@@ -440,21 +441,27 @@ function startupProgressF14Z32_(done,total,label){
 function startupPaintF14Z32_(){return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));}
 function startupHideF14Z32_(){const overlay=$("#startupOverlayF14Z32");if(overlay)overlay.hidden=true;}
 async function startExistingSessionZ58D3_(){
+  const startupTokenQ220=state.session?.token;
+  authUiSetQ220_('loading');
   document.body.classList.add('role-routing-v18');
   $('#loginOverlay').classList.remove('show');
   startupMetricsBeginF57();
   startupProgressF14Z32_(0,7,'טוען ומאמת נתוני מערכת…');
   await startupPaintF14Z32_();
+  if(state.session?.token!==startupTokenQ220)return;
   setUser();
   // Single bootstrap path: the normal authenticated API calls also carry the
   // server version. No extra GET/fetch/version endpoint is used.
   await bootstrap();
+  if(state.session?.token!==startupTokenQ220)return;
   showPage(guideLandingQ217_(state.session?.role==='TableManager'?'seating':'dashboard'));
   document.body.classList.remove('role-routing-v18');
   await startupPaintF14Z32_();
   startupProgressF14Z32_(7,7,'המערכת מוכנה');
   await startupPaintF14Z32_();
+  if(state.session?.token!==startupTokenQ220)return;
   startupHideF14Z32_();
+  authUiSetQ220_('ready');
   startupMetricsFinishF57();
   scheduleEventImagesWarmF58_();
   void waOfferInterruptedQ22_();
@@ -478,6 +485,7 @@ async function bootstrap(){
     const started=performance.now();
     try{
       const data=await API.request(action,{token},{timeoutMs:90000});
+      if(state.session?.token!==token)throw new Error('Session changed');
       startupMetricsStepF57(label,performance.now()-started);
       startupCompletedF56.add(label);
       done++;
@@ -499,6 +507,7 @@ async function bootstrap(){
     ()=>{if(typeof waRecordClientIssueQ17_==='function')waRecordClientIssueQ17_('startup','VERSION_MISMATCH',0);},
     ()=>{done=0;startupCompletedF56.clear();startupProgressF14Z32_(0,7,'גרסת השרת אומתה; טוען מחדש את כל נתוני המערכת…');}
   );
+  if(!token||state.session?.token!==token)return;
   const versions=[core,guests,tables,admin].map(x=>x.serverVersion);
   versions.forEach(assertBackendVersion_);
   state.serverVersion=core?.serverVersion||versions[0]||state.serverVersion;
@@ -3058,7 +3067,7 @@ async function waOpenWhatsAppTestQ23_(resumeQ22=null,autoResumeQ27=false){
         const fix20ApiTotal=fix20Samples.reduce((n,x)=>n+x.apiMs,0);
         const fix20WaitTotal=fix20Waits.reduce((n,x)=>n+x,0);
         const fix20Rows=dispatchPhaseRowsFIX67+waPreparationRowsQ10_(fix20Samples)+waRsvpRowsQ11_(fix20Samples)+waMediaRowsQ12_(fix20Samples)+waChunkTimingRowsQ16_(fix20Samples)+'<dt>שמירת אבחון מרוכזת לאחר הפניות</dt><dd>'+waFormatElapsedF14V_(fix20Samples.reduce((n,x)=>n+(Number(x.diagnosticsMs)||0),0))+'</dd>'+Object.entries(fix20Keys).map(([key,label])=>`<dt>${esc(label)}</dt><dd>${fix20Samples.some(x=>typeof x.server?.[key]==='number')?waFormatElapsedF14V_(fix20Sum(key)):'לא נמדד בנפרד'}</dd>`).join('');
-        const fix20TimingHtml=`<div class="wa-timing-d37"><h3>FIX67Q219 — מדידת בקשות אצווה</h3><dl><dt>אצוות עם פירוט מדידה פרטני</dt><dd>${fix20Samples.filter(x=>x.server).length}/${fix20Samples.length}</dd><dt>טיפול בתור הניסיונות החוזרים, כולל המתנות ותקשורת</dt><dd>${waFormatElapsedF14V_(retryQueueMsQ51)}</dd><dt>קריאות API של המנות, כולל תקשורת</dt><dd>${waFormatElapsedF14V_(fix20RoundTrip)}</dd><dt>זמן פונקציית השליחה בשרת</dt><dd>${fix20Samples.some(x=>x.responseMissingQ13)?'לא התקבל פירוט מלא':waFormatElapsedF14V_(fix20ServerTotal)}</dd><dt>זמן טיפול API בשרת</dt><dd>${fix20Samples.some(x=>x.responseMissingQ13)?'לא התקבל פירוט מלא':waFormatElapsedF14V_(fix20ApiTotal)}</dd><dt>זמן מחוץ לטיפול API (הערכה)</dt><dd>${fix20Samples.some(x=>x.responseMissingQ13)?'לא ניתן לחשב ללא תשובת שרת':waFormatElapsedF14V_(Math.max(0,fix20RoundTrip-fix20ApiTotal))}</dd><dt>המתנה להגדרות לאחר אישור השליחה</dt><dd>${waFormatElapsedF14V_(settingsWaitMsQ10)}</dd><dt>השהיות בין מנות</dt><dd>${waFormatElapsedF14V_(fix20WaitTotal)}</dd><dt>המתנה מתוכננת לקצב טלפון הבדיקה בדפדפן</dt><dd>${waFormatElapsedF14V_(testRateBrowserWaitQ48)}</dd>${fix20Rows}</dl><p class="muted">רכיבי משנה עשויים לחפוף; אין לסכום אותם. נתוני שרת מתקבלים רק מהודעות שהחזירו תשובה.</p></div>`;
+        const fix20TimingHtml=`<div class="wa-timing-d37"><h3>FIX67Q222 — מדידת בקשות אצווה</h3><dl><dt>אצוות עם פירוט מדידה פרטני</dt><dd>${fix20Samples.filter(x=>x.server).length}/${fix20Samples.length}</dd><dt>טיפול בתור הניסיונות החוזרים, כולל המתנות ותקשורת</dt><dd>${waFormatElapsedF14V_(retryQueueMsQ51)}</dd><dt>קריאות API של המנות, כולל תקשורת</dt><dd>${waFormatElapsedF14V_(fix20RoundTrip)}</dd><dt>זמן פונקציית השליחה בשרת</dt><dd>${fix20Samples.some(x=>x.responseMissingQ13)?'לא התקבל פירוט מלא':waFormatElapsedF14V_(fix20ServerTotal)}</dd><dt>זמן טיפול API בשרת</dt><dd>${fix20Samples.some(x=>x.responseMissingQ13)?'לא התקבל פירוט מלא':waFormatElapsedF14V_(fix20ApiTotal)}</dd><dt>זמן מחוץ לטיפול API (הערכה)</dt><dd>${fix20Samples.some(x=>x.responseMissingQ13)?'לא ניתן לחשב ללא תשובת שרת':waFormatElapsedF14V_(Math.max(0,fix20RoundTrip-fix20ApiTotal))}</dd><dt>המתנה להגדרות לאחר אישור השליחה</dt><dd>${waFormatElapsedF14V_(settingsWaitMsQ10)}</dd><dt>השהיות בין מנות</dt><dd>${waFormatElapsedF14V_(fix20WaitTotal)}</dd><dt>המתנה מתוכננת לקצב טלפון הבדיקה בדפדפן</dt><dd>${waFormatElapsedF14V_(testRateBrowserWaitQ48)}</dd>${fix20Rows}</dl><p class="muted">רכיבי משנה עשויים לחפוף; אין לסכום אותם. נתוני שרת מתקבלים רק מהודעות שהחזירו תשובה.</p></div>`;
         console.info('[WA FIX20 PERF]',{samples:fix20Samples.length,roundTripMs:Math.round(fix20RoundTrip),serverMs:Math.round(fix20ServerTotal),apiMs:Math.round(fix20ApiTotal),waitMs:Math.round(fix20WaitTotal),breakdown:Object.fromEntries(Object.keys(fix20Keys).map(k=>[k,fix20Sum(k)]))});
         const timingHtml=`<div class="wa-timing-d37"><h3>פירוט זמנים — TEST</h3><dl><dt>קריאת API כולל תקשורת</dt><dd>${waFormatElapsedF14V_(roundTripMs)}</dd><dt>פירוט מהשרת</dt><dd>${serverTiming?'התקבל':'לא התקבל נתון'}</dd>${serverTiming}</dl><p class="muted">זמן קריאת API כולל זמן שרת, תקשורת והמתנה; אין לחבר אותו לזמני השרת.</p></div>`;
         console.info('[WA PERF] sendAnyTemplateToTestNumber',{roundTripMs:Math.round(roundTripMs),serverPerfAvailable:!!serverTiming});
@@ -3831,6 +3840,7 @@ $("#loginForm").addEventListener("submit",async event=>{
   setLoginFieldErrorV185("Password",password?"":"חובה להזין סיסמה");
   if(!email||!password){loginFeedbackV184("","");(!email?$("#loginEmail"):$("#loginPassword")).focus();return;}
   if(!$("#loginEmail").checkValidity()){setLoginFieldErrorV185("Email","כתובת דואר אלקטרוני אינה תקינה");loginFeedbackV184("","");$("#loginEmail").focus();return;}
+  const loginEpochQ220=authUiSetQ220_('loading');
   loginBusyV184=true;
   const btn=$("#loginBtn");
   btn.disabled=true;
@@ -3840,6 +3850,7 @@ $("#loginForm").addEventListener("submit",async event=>{
   try{
     clearVersionMismatchToast_();
     const r=await API.request("login",{email,password});
+    if(loginEpochQ220!==authUiEpochQ220_())return;
     assertBackendVersion_(r?.serverVersion);
     clearVersionMismatchToast_();
     state.serverVersion=r.serverVersion;
@@ -3850,32 +3861,42 @@ $("#loginForm").addEventListener("submit",async event=>{
     loginFeedbackV184("התחברת בהצלחה!","success");
     $("#loginBtnLabel").textContent="התחברת בהצלחה";
     await new Promise(resolve=>setTimeout(resolve,350));
+    if(loginEpochQ220!==authUiEpochQ220_())return;
     $("#loginPassword").value="";
     document.body.classList.add("role-routing-v18");
     $("#loginOverlay").classList.remove("show");
     startupMetricsBeginF57();
     startupProgressF14Z32_(0,7,"טוען נתוני מערכת במקביל…");
     await startupPaintF14Z32_();
+    if(loginEpochQ220!==authUiEpochQ220_()||!state.session?.token)return;
     await bootstrap();
+    if(loginEpochQ220!==authUiEpochQ220_()||!state.session?.token)return;
     const landing=state.session?.role==="TableManager"?"seating":"dashboard";
     showPage(guideLandingQ217_(landing));
     document.body.classList.remove("role-routing-v18");
     await startupPaintF14Z32_();
     startupProgressF14Z32_(7,7,"המערכת מוכנה");
     await startupPaintF14Z32_();
+    if(loginEpochQ220!==authUiEpochQ220_()||!state.session?.token)return;
     startupHideF14Z32_();
+    authUiSetQ220_('ready');
     startupMetricsFinishF57();
     scheduleEventImagesWarmF58_();
     void waOfferInterruptedQ22_();
   }catch(err){
+    if(loginEpochQ220!==authUiEpochQ220_())return;
+    loginBusyV184=false;
+    authUiSetQ220_('login');
     startupMetricsFinishF57(err);
     startupHideF14Z32_();$("#loginOverlay").classList.add("show");
     loginFeedbackV184(err?.message||"ההתחברות נכשלה. נסו שוב.","error");
   }finally{
-    loginBusyV184=false;
-    btn.disabled=false;
-    btn.classList.remove("is-loading");
-    $("#loginBtnLabel").textContent="כניסה למערכת";
+    if(loginEpochQ220===authUiEpochQ220_()){
+      loginBusyV184=false;
+      btn.disabled=false;
+      btn.classList.remove("is-loading");
+      $("#loginBtnLabel").textContent="כניסה למערכת";
+    }
   }
 });
 
@@ -3887,6 +3908,8 @@ const initialPageName=$("#mobilePageName");if(initialPageName)initialPageName.te
 // Only an explicit authentication rejection may end the session; network,
 // deployment/version, and transient backend failures retain the token.
 function handleRestoredSessionFailureZ20_(error){
+  if(!state.session?.token)return;
+  authUiSetQ220_('loading');
   startupMetricsFinishF57(error);
   document.body.classList.remove("role-routing-v18");
   startupHideF14Z32_();
@@ -3910,7 +3933,7 @@ function handleRestoredSessionFailureZ20_(error){
   </div>`);
   $("#retryStartupZ20").addEventListener("click",()=>window.location.reload());
 }
-if(state.session){startExistingSessionZ58D3_().catch(handleRestoredSessionFailureZ20_)}
+if(state.session){const restoreTokenQ220=state.session.token;startExistingSessionZ58D3_().catch(error=>{if(state.session?.token===restoreTokenQ220)handleRestoredSessionFailureZ20_(error);});}
 document.addEventListener("keydown",e=>{const th=e.target.closest?.(".guests-table th.sortable");if(th&&(e.key==="Enter"||e.key===" ")){e.preventDefault();setGuestSort(th.dataset.sort)}});
 
 /* mobile guest filters default closed */
@@ -3923,8 +3946,8 @@ if(guestFiltersToggleA5_)guestFiltersToggleA5_.addEventListener("click",()=>{
 /* Mobile navigation — preserved from V1.0.9 */
 const MENU_CLOSED_ICON="☰";
 const MENU_OPEN_ICON='<span class="menu-close-text" aria-hidden="true">×</span>';
-function closeMobileMenu(){const nav=$("#mainNav"),btn=$("#mobileMenuBtn");if(!nav||!btn)return;nav.classList.remove("mobile-open");btn.classList.remove("open");btn.setAttribute("aria-expanded","false");btn.innerHTML=MENU_CLOSED_ICON}
-function toggleMobileMenu(){const nav=$("#mainNav"),btn=$("#mobileMenuBtn");if(!nav||!btn)return;const open=nav.classList.toggle("mobile-open");btn.classList.toggle("open",open);btn.setAttribute("aria-expanded",String(open));btn.innerHTML=open?MENU_OPEN_ICON:MENU_CLOSED_ICON}
+function closeMobileMenu(){const nav=$("#mainNav"),btn=$("#mobileMenuBtn");if(!nav||!btn)return;nav.classList.remove("mobile-open","open");btn.classList.remove("open");btn.setAttribute("aria-expanded","false");btn.innerHTML=MENU_CLOSED_ICON}
+function toggleMobileMenu(){if(document.body.dataset.authPhase!=='ready'||!state.session?.token){closeMobileMenu();return;}const nav=$("#mainNav"),btn=$("#mobileMenuBtn");if(!nav||!btn)return;const open=nav.classList.toggle("mobile-open");btn.classList.toggle("open",open);btn.setAttribute("aria-expanded",String(open));btn.innerHTML=open?MENU_OPEN_ICON:MENU_CLOSED_ICON}
 $("#mobileMenuBtn").onclick=toggleMobileMenu;
 $("#mainNav").addEventListener("click",e=>{if(e.target.closest("[data-page]"))closeMobileMenu()});
 window.addEventListener("resize",()=>{if(window.innerWidth>1250)closeMobileMenu()});
